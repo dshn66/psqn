@@ -31,3 +31,11 @@ export const DEFAULT_CATEGORIES = Object.freeze([
   '七、企业观察',
   '八、数据安全与治理',
 ]);
+
+export const DEFAULT_CONFIG = Object.freeze({
+  extension: CORPUS_EXTENSION,
+  markers: SECTION_MARKERS,
+  limits: DEFAULT_LIMITS,
+  categories: DEFAULT_CATEGORIES,
+});
+
