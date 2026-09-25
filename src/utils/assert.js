@@ -22,3 +22,23 @@ export function assertPositiveInteger(value, name = 'value') {
   }
   return value;
 }
+
+export function assertNonNegativeInteger(value, name = 'value') {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new RangeError(`${name} must be a non-negative safe integer`);
+  }
+  return value;
+}
+
+export function assertArray(value, name = 'value') {
+  if (!Array.isArray(value)) {
+    throw new TypeError(`${name} must be an array`);
+  }
+  return value;
+}
+
+export function clampInteger(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(n)));
+}
