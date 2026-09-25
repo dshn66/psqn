@@ -20,3 +20,14 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxSearchResults: 50,
   maxExcerptLength: 120,
 });
+
+export const DEFAULT_CATEGORIES = Object.freeze([
+  '一、国内时政',
+  '二、国际动态',
+  '三、产业趋势',
+  '四、技术前沿',
+  '五、资本市场',
+  '六、政策与监管',
+  '七、企业观察',
+  '八、数据安全与治理',
+]);
