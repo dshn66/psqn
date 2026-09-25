@@ -1,0 +1,31 @@
+{
+  "name": "psqn",
+  "version": "0.1.0",
+  "description": "Zero-dependency toolkit for parsing, indexing and reporting on the AI Builders Digest markdown corpus",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "./index.js",
+  "bin": {
+    "psqn": "./cli.js"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./cli": "./cli.js",
+    "./core/*": "./src/core/*.js",
+    "./src/core/*": "./src/core/*.js",
+    "./config/*": "./src/config/*.js",
+    "./utils/*": "./src/utils/*.js"
+  },
+  "scripts": {
+    "start": "node cli.js",
+    "test": "node --test tests/unit/*.test.js",
+    "test:watch": "node --test --watch tests/unit/*.test.js",
+    "check": "node cli.js validate",
+    "stats": "node cli.js stats"
+  },
+  "keywords": ["markdown", "corpus", "digest", "parser", "indexer"],
+  "license": "MIT"
+}
