@@ -39,3 +39,15 @@ export const DEFAULT_CONFIG = Object.freeze({
   categories: DEFAULT_CATEGORIES,
 });
 
+export function createConfig(overrides = {}) {
+  if (overrides === null || typeof overrides !== 'object' || Array.isArray(overrides)) {
+    throw new TypeError('config overrides must be a plain object');
+  }
+  return {
+    ...DEFAULT_CONFIG,
+    ...overrides,
+    markers: { ...SECTION_MARKERS, ...(overrides.markers ?? {}) },
+    limits: { ...DEFAULT_LIMITS, ...(overrides.limits ?? {}) },
+    categories: overrides.categories ? [...overrides.categories] : [...DEFAULT_CATEGORIES],
+  };
+}
