@@ -40,3 +40,14 @@ export function listFiles(dirPath, { extension = '.md', recursive = false } = {}
   visit(abs);
   return result.sort((a, b) => a.localeCompare(b, 'en'));
 }
+
+export function writeTextFile(filePath, content) {
+  assertNonEmptyString(filePath, 'filePath');
+  if (typeof content !== 'string') {
+    throw new TypeError('content must be a string');
+  }
+  const abs = resolve(filePath);
+  mkdirSync(dirname(abs), { recursive: true });
+  writeFileSync(abs, content, 'utf8');
+  return abs;
+}
