@@ -19,3 +19,24 @@ export function readTextFile(filePath, { maxBytes } = {}) {
   return readFileSync(abs, 'utf8');
 }
 
+export function listFiles(dirPath, { extension = '.md', recursive = false } = {}) {
+  assertNonEmptyString(dirPath, 'dirPath');
+  const abs = resolve(dirPath);
+  const info = statSync(abs);
+  if (!info.isDirectory()) {
+    throw new Error(`Not a directory: ${abs}`);
+  }
+  const result = [];
+  const visit = (current) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const full = join(current, entry.name);
+      if (entry.isDirectory() && recursive) {
+        visit(full);
+      } else if (entry.isFile() && (extension === '' || extname(entry.name) === extension)) {
+        result.push(full);
+      }
+    }
+  };
+  visit(abs);
+  return result.sort((a, b) => a.localeCompare(b, 'en'));
+}
