@@ -46,3 +46,23 @@ export function loadCorpus(source, options = {}) {
   }
   return { documents, errors, root: source };
 }
+
+export function loadCorpusFromMemory(entries, options = {}) {
+  const config = createConfig(options.config);
+  validateCorpusOptions({ ...entries, config });
+  const maxDocuments = options.maxDocuments ?? config.limits.maxCorpusDocuments;
+  if (entries.length > maxDocuments) {
+    throw new CorpusError(`Corpus exceeds maxDocuments (${entries.length} > ${maxDocuments})`);
+  }
+  const documents = [];
+  const errors = [];
+  for (const item of entries) {
+    try {
+      documents.push(parseDocument(item.raw, { ...options, config, file: item.file ?? '<memory>' }));
+    } catch (error) {
+      if (options.strict === true) throw error;
+      errors.push({ file: item.file ?? '<memory>', message: formatError(error) });
+    }
+  }
+  return { documents, errors, root: '<memory>' };
+}
