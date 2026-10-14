@@ -37,3 +37,33 @@ export function documentStats(doc) {
       + doc.entries.reduce((sum, e) => sum + countCharacters(e.headline), 0),
   };
 }
+
+export function corpusStats(documents) {
+  assertArray(documents, 'documents');
+  const perDocument = documents.map(documentStats);
+  const categories = new Map();
+  const domains = new Map();
+  const dates = new Map();
+  let entries = 0;
+
+  for (const doc of perDocument) {
+    entries += doc.entryCount;
+    categories.set(doc.category, (categories.get(doc.category) ?? 0) + 1);
+    dates.set(doc.updatedAt, (dates.get(doc.updatedAt) ?? 0) + 1);
+    for (const domain of doc.domains) {
+      domains.set(domain, (domains.get(domain) ?? 0) + 1);
+    }
+  }
+
+  return {
+    documentCount: perDocument.length,
+    entryCount: entries,
+    uniqueCategories: categories.size,
+    uniqueDomains: domains.size,
+    categories: Object.fromEntries([...categories].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))),
+    updatedAt: Object.fromEntries([...dates].sort()),
+    topDomains: [...domains].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10)
+      .map(([domain, count]) => ({ domain, count })),
+    documents: perDocument,
+  };
+}
