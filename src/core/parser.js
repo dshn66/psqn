@@ -59,3 +59,86 @@ function readPairs(lines, sourcePrefix, file) {
   return entries;
 }
 
+export function parseDocument(raw, { file = '<memory>', config = createConfig() } = {}) {
+  assertNonEmptyString(raw, 'raw');
+  const { markers } = config;
+  let text;
+  try {
+    text = normalizeText(raw);
+  } catch (cause) {
+    throw new DocumentParseError('Unable to normalize document text', file, { cause: String(cause) });
+  }
+  const lines = text.split('\n');
+  if (lines.length < 2) {
+    throw new DocumentParseError('Document is too short', file);
+  }
+
+  const title = lines[0].trim();
+  if (!title) {
+    throw new DocumentParseError('Missing document title', file, { line: 1 });
+  }
+
+  const findLine = (prefix) => lines.findIndex((line) => line.trim().startsWith(prefix));
+  const updatedAtLine = findLine(markers.updatedAt);
+  const columnLine = findLine(markers.column);
+  const summaryLine = findLine(markers.summary);
+  const bodyLine = findLine(markers.body);
+  const digestLine = findLine(markers.digest);
+
+  if (updatedAtLine < 0 || columnLine < 0 || summaryLine < 0 || bodyLine < 0 || digestLine < 0) {
+    throw new DocumentParseError('Missing required document section', file, {
+      updatedAt: updatedAtLine >= 0,
+      column: columnLine >= 0,
+      summary: summaryLine >= 0,
+      body: bodyLine >= 0,
+      digest: digestLine >= 0,
+    });
+  }
+
+  const sectionOrder = [updatedAtLine, columnLine, summaryLine, bodyLine, digestLine];
+  for (let i = 1; i < sectionOrder.length; i += 1) {
+    if (sectionOrder[i] <= sectionOrder[i - 1]) {
+      throw new DocumentParseError('Document sections are out of order', file, { sectionOrder });
+    }
+  }
+
+  const updatedAt = lines[updatedAtLine].trim().slice(markers.updatedAt.length).trim();
+  const column = lines[columnLine].trim().slice(markers.column.length).trim();
+  const themePrefix = '主题：';
+  const themeIndex = column.indexOf(themePrefix);
+  const columnName = themeIndex >= 0 ? column.slice(0, themeIndex).trim() : column;
+  const theme = themeIndex >= 0 ? column.slice(themeIndex + themePrefix.length).trim() : '';
+
+  const collectParagraphs = (start, end) => lines
+    .slice(start, end)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const summary = collectParagraphs(summaryLine + 1, bodyLine).join('\n');
+  const body = collectParagraphs(bodyLine + 1, digestLine).join('\n');
+  if (!summary || !body) {
+    throw new DocumentParseError('Summary or body section is empty', file);
+  }
+
+  const digestLines = lines.slice(digestLine + 1);
+  let category = '未分类';
+  const firstCategory = digestLines.find((line) => CATEGORY_HEADING.test(line.trim()));
+  if (firstCategory) category = firstCategory.trim();
+
+  const entries = readPairs(digestLines, markers.sourcePrefix, file);
+  if (entries.length === 0) {
+    throw new DocumentParseError('Digest contains no source entries', file);
+  }
+
+  return {
+    file,
+    title,
+    updatedAt,
+    column: columnName,
+    theme,
+    summary,
+    body,
+    category,
+    entries,
+  };
+}
