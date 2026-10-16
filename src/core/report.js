@@ -22,3 +22,34 @@ export function buildReport(documents, { loadErrors = [], index = null, title = 
     duplicateUrls: duplicates,
   };
 }
+
+export function formatReport(report) {
+  const lines = [
+    `# ${report.title}`,
+    '',
+    `- 生成时间：${report.generatedAt}`,
+    `- 文档数：${report.documentCount}`,
+    `- 热点条目数：${report.entryCount}`,
+    `- 分类数：${report.uniqueCategories}`,
+    `- 域名数：${report.uniqueDomains}`,
+    `- 解析失败数：${report.loadErrorCount}`,
+    `- 重复来源链接数：${report.duplicateUrlCount}`,
+    '',
+    '## 分类分布',
+    '',
+  ];
+  for (const [category, count] of Object.entries(report.categories)) {
+    lines.push(`- ${category}: ${count}`);
+  }
+  lines.push('', '## 高频来源域名', '');
+  for (const { domain, count } of report.topDomains) {
+    lines.push(`- ${domain}: ${count}`);
+  }
+  if (report.loadErrors.length > 0) {
+    lines.push('', '## 解析异常', '');
+    for (const err of report.loadErrors) {
+      lines.push(`- ${err.file}: ${err.message}`);
+    }
+  }
+  return `${lines.join('\n')}\n`;
+}
