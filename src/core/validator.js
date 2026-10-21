@@ -11,3 +11,36 @@ export function isValidHttpUrl(value) {
   return typeof value === 'string' && HTTP_URL.test(value);
 }
 
+export function validateDocument(doc, { requireSources = true } = {}) {
+  assertPlainObject(doc, 'doc');
+  const issues = [];
+  const requiredStrings = ['title', 'updatedAt', 'column', 'summary', 'body', 'category'];
+  for (const key of requiredStrings) {
+    if (typeof doc[key] !== 'string' || !doc[key].trim()) {
+      issues.push({ field: key, message: 'must be a non-empty string' });
+    }
+  }
+  if (!Array.isArray(doc.entries)) {
+    issues.push({ field: 'entries', message: 'must be an array' });
+  } else {
+    if (requireSources && doc.entries.length === 0) {
+      issues.push({ field: 'entries', message: 'must contain at least one entry' });
+    }
+    doc.entries.forEach((entry, index) => {
+      if (!entry || typeof entry !== 'object') {
+        issues.push({ field: `entries[${index}]`, message: 'must be an object' });
+        return;
+      }
+      if (typeof entry.headline !== 'string' || !entry.headline.trim()) {
+        issues.push({ field: `entries[${index}].headline`, message: 'must be a non-empty string' });
+      }
+      if (!isValidHttpUrl(entry.url)) {
+        issues.push({ field: `entries[${index}].url`, message: 'must be a valid http(s) URL' });
+      }
+    });
+  }
+  if (issues.length > 0) {
+    throw new ValidationError('Document validation failed', { file: doc.file, issues });
+  }
+  return doc;
+}
