@@ -44,3 +44,15 @@ export function tokenize(input, { includeBigrams = true } = {}) {
   tokens.push(...words);
   return tokens;
 }
+
+export function truncateText(input, maxLength = 120) {
+  if (typeof input !== 'string') {
+    throw new TypeError('input must be a string');
+  }
+  if (!Number.isSafeInteger(maxLength) || maxLength < 1) {
+    throw new RangeError('maxLength must be a positive integer');
+  }
+  const chars = Array.from(collapseWhitespace(input).replace(/\n/g, ' '));
+  if (chars.length <= maxLength) return chars.join('');
+  return `${chars.slice(0, maxLength).join('')}…`;
+}
