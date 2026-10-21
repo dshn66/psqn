@@ -44,3 +44,24 @@ export function validateDocument(doc, { requireSources = true } = {}) {
   }
   return doc;
 }
+
+export function validateSearchOptions(options = {}) {
+  assertPlainObject(options, 'options');
+  const issues = [];
+  if (options.query !== undefined && typeof options.query !== 'string') {
+    issues.push({ field: 'query', message: 'must be a string' });
+  }
+  if (options.limit !== undefined && (!Number.isSafeInteger(options.limit) || options.limit < 1)) {
+    issues.push({ field: 'limit', message: 'must be a positive integer' });
+  }
+  if (options.offset !== undefined && (!Number.isSafeInteger(options.offset) || options.offset < 0)) {
+    issues.push({ field: 'offset', message: 'must be a non-negative integer' });
+  }
+  if (options.field !== undefined && !['all', 'title', 'summary', 'body', 'headline', 'url'].includes(options.field)) {
+    issues.push({ field: 'field', message: 'unsupported search field' });
+  }
+  if (issues.length > 0) {
+    throw new ValidationError('Invalid search options', { issues });
+  }
+  return options;
+}
