@@ -65,3 +65,12 @@ export function validateSearchOptions(options = {}) {
   }
   return options;
 }
+
+export function validateCorpusOptions(options = {}) {
+  assertPlainObject(options, 'options');
+  assertArray(options.files ?? [], 'files');
+  if (options.maxDocuments !== undefined && (!Number.isSafeInteger(options.maxDocuments) || options.maxDocuments < 1)) {
+    throw new ValidationError('maxDocuments must be a positive integer', { field: 'maxDocuments' });
+  }
+  return options;
+}
