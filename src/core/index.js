@@ -65,3 +65,55 @@ export function buildIndex(documents) {
   }
   return { records, byToken, byField, documentCount: documents.length };
 }
+
+export function searchIndex(index, options = {}) {
+  const { query = '' } = validateSearchOptions(options);
+  const limit = clampInteger(options.limit ?? 20, 1, 1000, 20);
+  const offset = clampInteger(options.offset ?? 0, 0, 100000, 0);
+  const field = options.field ?? 'all';
+  if (!index || !Array.isArray(index.records) || !(index.byToken instanceof Map)) {
+    throw new TypeError('index must be created by buildIndex');
+  }
+  const tokens = [...new Set(tokenize(query))];
+  if (tokens.length === 0) {
+    return { total: 0, offset, limit, results: [] };
+  }
+
+  const allowed = field === 'all' ? null : (index.byField?.get(field) ?? new Set());
+  const scores = new Map();
+  for (const token of tokens) {
+    const posting = index.byToken.get(token);
+    if (!posting) continue;
+    for (const [recordId, fields] of posting) {
+      let score = 0;
+      let matched = 0;
+      for (const f of fields) {
+        if (allowed && !allowed.has(f)) continue;
+        score += FIELD_WEIGHTS[f] ?? 1;
+        matched += 1;
+      }
+      if (matched === 0) continue;
+      const current = scores.get(recordId) ?? { score: 0, matched: 0 };
+      current.score += score;
+      current.matched += 1;
+      scores.set(recordId, current);
+    }
+  }
+
+  const ranked = [...scores]
+    .map(([recordId, { score, matched }]) => ({ record: index.records[recordId], score, matched }))
+    .sort((a, b) => b.score - a.score || b.matched - a.matched
+      || a.record.file.localeCompare(b.record.file, 'en') || a.record.line - b.record.line);
+
+  return {
+    total: ranked.length,
+    offset,
+    limit,
+    results: ranked.slice(offset, offset + limit).map(({ record, score, matched }) => ({
+      ...record,
+      score,
+      matched,
+      excerpt: truncateText(record.headline, options.excerptLength ?? 120),
+    })),
+  };
+}
