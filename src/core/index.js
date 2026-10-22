@@ -117,3 +117,19 @@ export function searchIndex(index, options = {}) {
     })),
   };
 }
+
+export function findDuplicates(index) {
+  if (!index || !Array.isArray(index.records)) {
+    throw new TypeError('index must be created by buildIndex');
+  }
+  const byUrl = new Map();
+  for (const record of index.records) {
+    const bucket = byUrl.get(record.url) ?? [];
+    bucket.push({ file: record.file, headline: record.headline, line: record.line });
+    byUrl.set(record.url, bucket);
+  }
+  return [...byUrl]
+    .filter(([, occurrences]) => occurrences.length > 1)
+    .map(([url, occurrences]) => ({ url, count: occurrences.length, occurrences }))
+    .sort((a, b) => b.count - a.count || a.url.localeCompare(b.url, 'en'));
+}
