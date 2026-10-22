@@ -52,3 +52,81 @@ function numberOption(value, name) {
   }
   return n;
 }
+
+export function main(argv = process.argv.slice(2), io = { log: console.log, error: console.error }) {
+  let parsed;
+  try {
+    parsed = parseArgs(argv);
+  } catch (error) {
+    io.error(`${error.message}\n${USAGE}`);
+    return 2;
+  }
+  const { positional, options } = parsed;
+  const [command, ...rest] = positional;
+  if (options.help || !command) {
+    io.log(USAGE);
+    return 0;
+  }
+
+  const commands = ['validate', 'stats', 'search', 'report'];
+  if (!commands.includes(command)) {
+    io.error(`Unknown command: ${command}\n${USAGE}`);
+    return 2;
+  }
+
+  try {
+    const searchQuery = command === 'search' ? rest[0] : undefined;
+    if (command === 'search' && !searchQuery) {
+      io.error('search requires a query\n' + USAGE);
+      return 2;
+    }
+    const dir = command === 'search' ? (rest[1] ?? '.') : (rest[0] ?? '.');
+    const loaded = loadCorpus(dir, { strict: options.strict, recursive: options.recursive });
+    const { documents, errors } = loaded;
+
+    if (command === 'validate') {
+      io.log(JSON.stringify({
+        root: dir,
+        documents: documents.length,
+        entries: documents.reduce((sum, doc) => sum + doc.entries.length, 0),
+        errors,
+      }, null, 2));
+      return errors.length > 0 ? 1 : 0;
+    }
+
+    if (command === 'stats') {
+      const { documents: _docs, ...summary } = corpusStats(documents);
+      io.log(JSON.stringify({ root: dir, ...summary, loadErrors: errors }, null, 2));
+      return 0;
+    }
+
+    if (command === 'search') {
+      const searchOptions = validateSearchOptions({
+        query: searchQuery,
+        limit: numberOption(options.limit, 'limit'),
+        offset: numberOption(options.offset, 'offset'),
+        field: options.field,
+      });
+      const index = buildIndex(documents);
+      io.log(JSON.stringify(searchIndex(index, searchOptions), null, 2));
+      return 0;
+    }
+
+    const index = buildIndex(documents);
+    const report = buildReport(documents, { loadErrors: errors, index });
+    const output = formatReport(report);
+    if (options.out) {
+      // lazy import keeps startup cost low for other commands
+      return import('./src/utils/fs.js').then(({ writeTextFile }) => {
+        writeTextFile(options.out, output);
+        io.log(`Report written to ${options.out}`);
+        return 0;
+      });
+    }
+    io.log(output.trimEnd());
+    return 0;
+  } catch (error) {
+    io.error(formatError(error));
+    return 1;
+  }
+}
