@@ -18,3 +18,37 @@ Options:
   --help, -h      Show this help
 `;
 
+function parseArgs(argv) {
+  const positional = [];
+  const options = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--help' || arg === '-h') {
+      options.help = true;
+    } else if (arg === '--strict') {
+      options.strict = true;
+    } else if (arg === '--recursive') {
+      options.recursive = true;
+    } else if (arg === '--out' || arg === '--limit' || arg === '--offset' || arg === '--field') {
+      const value = argv[++i];
+      if (value === undefined || value.startsWith('--')) {
+        throw new Error(`Option ${arg} requires a value`);
+      }
+      options[arg.slice(2)] = value;
+    } else if (arg.startsWith('--')) {
+      throw new Error(`Unknown option: ${arg}`);
+    } else {
+      positional.push(arg);
+    }
+  }
+  return { positional, options };
+}
+
+function numberOption(value, name) {
+  if (value === undefined) return undefined;
+  const n = Number(value);
+  if (!Number.isSafeInteger(n)) {
+    throw new Error(`--${name} must be an integer`);
+  }
+  return n;
+}
