@@ -130,3 +130,7 @@ export function main(argv = process.argv.slice(2), io = { log: console.log, erro
     return 1;
   }
 }
+
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+  process.exitCode = main();
+}
