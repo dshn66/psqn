@@ -26,9 +26,36 @@ export {
 
 const REQUIRED_MARKERS = Object.keys(SECTION_MARKERS);
 
-export function createConfig(overrides = {}) {
-  if (overrides === null || typeof overrides !== 'object' || Array.isArray(overrides)) {
-    throw new TypeError('config overrides must be a plain object');
+function validateExtension(extension) {
+  if (typeof extension !== 'string') {
+    throw new ConfigError('config.extension must be a string', { field: 'extension' });
+  }
+  if (extension !== '' && !extension.startsWith('.')) {
+    throw new ConfigError('config.extension must start with "." or be empty', { field: 'extension' });
+  }
+}
+
+function validateMarkers(markers) {
+  assertPlainObject(markers, 'config.markers');
+  for (const key of REQUIRED_MARKERS) {
+    if (typeof markers[key] !== 'string' || markers[key].length === 0) {
+      throw new ConfigError('config.markers entries must be non-empty strings', { field: `markers.${key}` });
+    }
+  }
+}
+
+function validateLimits(limits) {
+  assertPlainObject(limits, 'config.limits');
+  for (const [key, value] of Object.entries(limits)) {
+    if (!Number.isSafeInteger(value) || value < 1) {
+      throw new ConfigError('config.limits entries must be positive safe integers', { field: `limits.${key}` });
+    }
+  }
+}
+
+function validateCategories(categories) {
+  if (!Array.isArray(categories) || categories.some((c) => typeof c !== 'string' || !c.trim())) {
+    throw new ConfigError('config.categories must be an array of non-empty strings', { field: 'categories' });
   }
   return {
     ...DEFAULT_CONFIG,
