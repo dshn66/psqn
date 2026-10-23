@@ -2,7 +2,8 @@ import { ValidationError } from '../errors/index.js';
 import { ERROR_CODES } from '../errors/codes.js';
 
 /**
- * Boundary validation helpers shared by core modules.
+ * Boundary validation helpers shared by core, validation and CLI modules.
+ * Failures are typed ValidationError values with a stable INVALID_ARGUMENT code.
  */
 
 export function assertNonEmptyString(value, name = 'value') {
