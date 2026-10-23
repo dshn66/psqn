@@ -19,8 +19,9 @@ export {
 };
 
 /**
- * Default configuration for the psqn corpus toolkit.
- * Kept free of runtime dependencies so both core modules and CLI can share it.
+ * Configuration construction with strict boundary validation.
+ * Callers may override any section; invalid types or non-positive limits fail
+ * fast with a ConfigError carrying the offending field path.
  */
 
 export const CORPUS_EXTENSION = '.md';
