@@ -80,5 +80,6 @@ export function createConfig(overrides = {}) {
     markers: { ...SECTION_MARKERS, ...(overrides.markers ?? {}) },
     limits: { ...DEFAULT_LIMITS, ...(overrides.limits ?? {}) },
     categories: overrides.categories ? [...overrides.categories] : [...DEFAULT_CATEGORIES],
+    search: { ...DEFAULT_SEARCH, ...(overrides.search ?? {}) },
   };
 }
