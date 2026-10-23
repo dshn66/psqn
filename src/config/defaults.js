@@ -24,41 +24,7 @@ export {
  * fast with a ConfigError carrying the offending field path.
  */
 
-export const CORPUS_EXTENSION = '.md';
-
-export const SECTION_MARKERS = Object.freeze({
-  updatedAt: '更新时间：',
-  column: '栏目：',
-  summary: '摘要',
-  body: '正文',
-  digest: 'AI Builders Digest 今日热点快报',
-  sourcePrefix: '｜来源：',
-});
-
-export const DEFAULT_LIMITS = Object.freeze({
-  maxDocumentBytes: 5 * 1024 * 1024,
-  maxCorpusDocuments: 2000,
-  maxSearchResults: 50,
-  maxExcerptLength: 120,
-});
-
-export const DEFAULT_CATEGORIES = Object.freeze([
-  '一、国内时政',
-  '二、国际动态',
-  '三、产业趋势',
-  '四、技术前沿',
-  '五、资本市场',
-  '六、政策与监管',
-  '七、企业观察',
-  '八、数据安全与治理',
-]);
-
-export const DEFAULT_CONFIG = Object.freeze({
-  extension: CORPUS_EXTENSION,
-  markers: SECTION_MARKERS,
-  limits: DEFAULT_LIMITS,
-  categories: DEFAULT_CATEGORIES,
-});
+const REQUIRED_MARKERS = Object.keys(SECTION_MARKERS);
 
 export function createConfig(overrides = {}) {
   if (overrides === null || typeof overrides !== 'object' || Array.isArray(overrides)) {
