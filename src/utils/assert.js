@@ -1,3 +1,6 @@
+import { ValidationError } from '../errors/index.js';
+import { ERROR_CODES } from '../errors/codes.js';
+
 /**
  * Boundary validation helpers shared by core modules.
  */
