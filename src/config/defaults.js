@@ -57,7 +57,24 @@ function validateCategories(categories) {
   if (!Array.isArray(categories) || categories.some((c) => typeof c !== 'string' || !c.trim())) {
     throw new ConfigError('config.categories must be an array of non-empty strings', { field: 'categories' });
   }
-  return {
+}
+
+function validateSearch(search) {
+  assertPlainObject(search, 'config.search');
+  if (!Number.isSafeInteger(search.limit) || search.limit < 1) {
+    throw new ConfigError('config.search.limit must be a positive safe integer', { field: 'search.limit' });
+  }
+  if (!Number.isSafeInteger(search.offset) || search.offset < 0) {
+    throw new ConfigError('config.search.offset must be a non-negative safe integer', { field: 'search.offset' });
+  }
+  if (!Number.isSafeInteger(search.excerptLength) || search.excerptLength < 1) {
+    throw new ConfigError('config.search.excerptLength must be a positive safe integer', { field: 'search.excerptLength' });
+  }
+}
+
+export function createConfig(overrides = {}) {
+  assertPlainObject(overrides, 'config overrides');
+  const config = {
     ...DEFAULT_CONFIG,
     ...overrides,
     markers: { ...SECTION_MARKERS, ...(overrides.markers ?? {}) },
