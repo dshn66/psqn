@@ -1,3 +1,23 @@
+import { ConfigError } from '../errors/index.js';
+import { assertPlainObject } from '../utils/assert.js';
+import { readTextFile } from '../utils/fs.js';
+import {
+  CORPUS_EXTENSION,
+  SECTION_MARKERS,
+  DEFAULT_LIMITS,
+  DEFAULT_CATEGORIES,
+  DEFAULT_SEARCH,
+  DEFAULT_CONFIG,
+} from './constants.js';
+
+export {
+  CORPUS_EXTENSION,
+  SECTION_MARKERS,
+  DEFAULT_LIMITS,
+  DEFAULT_CATEGORIES,
+  DEFAULT_CONFIG,
+};
+
 /**
  * Default configuration for the psqn corpus toolkit.
  * Kept free of runtime dependencies so both core modules and CLI can share it.
