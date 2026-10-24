@@ -12,7 +12,7 @@ function fail(message, field, code = ERROR_CODES.INVALID_ARGUMENT) {
 
 export function assertNonEmptyString(value, name = 'value') {
   if (typeof value !== 'string' || value.trim().length === 0) {
-    throw new TypeError(`${name} must be a non-empty string`);
+    fail(`${name} must be a non-empty string`, name);
   }
   return value;
 }
