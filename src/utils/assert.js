@@ -6,6 +6,10 @@ import { ERROR_CODES } from '../errors/codes.js';
  * Failures are typed ValidationError values with a stable INVALID_ARGUMENT code.
  */
 
+function fail(message, field, code = ERROR_CODES.INVALID_ARGUMENT) {
+  throw new ValidationError(message, field ? { field } : undefined, code);
+}
+
 export function assertNonEmptyString(value, name = 'value') {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new TypeError(`${name} must be a non-empty string`);
