@@ -36,8 +36,17 @@ export function readTextFile(filePath, { maxBytes = DEFAULT_LIMITS.maxDocumentBy
   if (!info.isFile()) {
     throw new FileSystemError(`Not a regular file: ${abs}`, { code: ERROR_CODES.FILE_NOT_REGULAR, file: abs });
   }
-  if (Number.isFinite(maxBytes) && info.size > maxBytes) {
-    throw new RangeError(`File exceeds maxBytes (${info.size} > ${maxBytes}): ${abs}`);
+  if (info.size > maxBytes) {
+    throw new FileSystemError(`File exceeds maxBytes (${info.size} > ${maxBytes}): ${abs}`, {
+      code: ERROR_CODES.FILE_TOO_LARGE,
+      file: abs,
+      details: { size: info.size, maxBytes },
+    });
+  }
+  try {
+    return readFileSync(abs, 'utf8');
+  } catch (cause) {
+    throw wrapFsError(cause, abs);
   }
   return readFileSync(abs, 'utf8');
 }
