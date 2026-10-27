@@ -9,7 +9,19 @@ import { assertNonEmptyString } from './assert.js';
  * Safe filesystem helpers with explicit, coded error propagation.
  */
 
-export function readTextFile(filePath, { maxBytes } = {}) {
+function wrapFsError(cause, file, code = ERROR_CODES.FILE_IO_ERROR) {
+  if (cause instanceof FileSystemError) return cause;
+  const sysCode = cause?.code;
+  let mapped = code;
+  if (sysCode === 'ENOENT' || sysCode === 'ENOTDIR') {
+    mapped = ERROR_CODES.FILE_NOT_FOUND;
+  } else if (sysCode === 'EACCES' || sysCode === 'EPERM') {
+    mapped = ERROR_CODES.DIR_NOT_ACCESSIBLE;
+  }
+  return new FileSystemError(cause?.message ?? String(cause), { code: mapped, file, cause });
+}
+
+export function readTextFile(filePath, { maxBytes = DEFAULT_LIMITS.maxDocumentBytes } = {}) {
   assertNonEmptyString(filePath, 'filePath');
   const abs = resolve(filePath);
   const info = statSync(abs);
