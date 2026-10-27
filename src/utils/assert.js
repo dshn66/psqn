@@ -19,7 +19,7 @@ export function assertNonEmptyString(value, name = 'value') {
 
 export function assertPlainObject(value, name = 'value') {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError(`${name} must be a plain object`);
+    fail(`${name} must be a plain object`, name);
   }
   return value;
 }
