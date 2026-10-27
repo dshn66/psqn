@@ -33,7 +33,7 @@ export function assertPositiveInteger(value, name = 'value') {
 
 export function assertNonNegativeInteger(value, name = 'value') {
   if (!Number.isSafeInteger(value) || value < 0) {
-    throw new RangeError(`${name} must be a non-negative safe integer`);
+    fail(`${name} must be a non-negative safe integer`, name);
   }
   return value;
 }
