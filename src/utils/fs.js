@@ -48,7 +48,6 @@ export function readTextFile(filePath, { maxBytes = DEFAULT_LIMITS.maxDocumentBy
   } catch (cause) {
     throw wrapFsError(cause, abs);
   }
-  return readFileSync(abs, 'utf8');
 }
 
 export function listFiles(dirPath, { extension = '.md', recursive = false } = {}) {
