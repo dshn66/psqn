@@ -40,7 +40,7 @@ export function assertNonNegativeInteger(value, name = 'value') {
 
 export function assertArray(value, name = 'value') {
   if (!Array.isArray(value)) {
-    throw new TypeError(`${name} must be an array`);
+    fail(`${name} must be an array`, name);
   }
   return value;
 }
