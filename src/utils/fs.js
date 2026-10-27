@@ -34,7 +34,7 @@ export function readTextFile(filePath, { maxBytes = DEFAULT_LIMITS.maxDocumentBy
     throw wrapFsError(cause, abs, ERROR_CODES.FILE_NOT_FOUND);
   }
   if (!info.isFile()) {
-    throw new Error(`Not a regular file: ${abs}`);
+    throw new FileSystemError(`Not a regular file: ${abs}`, { code: ERROR_CODES.FILE_NOT_REGULAR, file: abs });
   }
   if (Number.isFinite(maxBytes) && info.size > maxBytes) {
     throw new RangeError(`File exceeds maxBytes (${info.size} > ${maxBytes}): ${abs}`);
