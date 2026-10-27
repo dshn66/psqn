@@ -50,7 +50,7 @@ export function readTextFile(filePath, { maxBytes = DEFAULT_LIMITS.maxDocumentBy
   }
 }
 
-export function listFiles(dirPath, { extension = '.md', recursive = false } = {}) {
+export function listFiles(dirPath, { extension = CORPUS_EXTENSION, recursive = false } = {}) {
   assertNonEmptyString(dirPath, 'dirPath');
   const abs = resolve(dirPath);
   const info = statSync(abs);
