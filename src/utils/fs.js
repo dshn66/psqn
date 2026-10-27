@@ -1,5 +1,8 @@
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve, extname, join } from 'node:path';
+import { FileSystemError } from '../errors/index.js';
+import { ERROR_CODES } from '../errors/codes.js';
+import { CORPUS_EXTENSION, DEFAULT_LIMITS } from '../config/constants.js';
 import { assertNonEmptyString } from './assert.js';
 
 /**
