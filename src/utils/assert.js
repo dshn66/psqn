@@ -46,6 +46,9 @@ export function assertArray(value, name = 'value') {
 }
 
 export function clampInteger(value, min, max, fallback) {
+  if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) {
+    fail('clampInteger bounds must be integers with min <= max');
+  }
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, Math.trunc(n)));
