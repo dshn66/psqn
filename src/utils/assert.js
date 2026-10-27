@@ -26,7 +26,7 @@ export function assertPlainObject(value, name = 'value') {
 
 export function assertPositiveInteger(value, name = 'value') {
   if (!Number.isSafeInteger(value) || value < 1) {
-    throw new RangeError(`${name} must be a positive safe integer`);
+    fail(`${name} must be a positive safe integer`, name);
   }
   return value;
 }
