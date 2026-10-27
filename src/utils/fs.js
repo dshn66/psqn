@@ -27,7 +27,12 @@ export function readTextFile(filePath, { maxBytes = DEFAULT_LIMITS.maxDocumentBy
     throw new FileSystemError('maxBytes must be a positive safe integer', { code: ERROR_CODES.INVALID_ARGUMENT, file: filePath });
   }
   const abs = resolve(filePath);
-  const info = statSync(abs);
+  let info;
+  try {
+    info = statSync(abs);
+  } catch (cause) {
+    throw wrapFsError(cause, abs, ERROR_CODES.FILE_NOT_FOUND);
+  }
   if (!info.isFile()) {
     throw new Error(`Not a regular file: ${abs}`);
   }
