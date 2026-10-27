@@ -23,6 +23,9 @@ function wrapFsError(cause, file, code = ERROR_CODES.FILE_IO_ERROR) {
 
 export function readTextFile(filePath, { maxBytes = DEFAULT_LIMITS.maxDocumentBytes } = {}) {
   assertNonEmptyString(filePath, 'filePath');
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+    throw new FileSystemError('maxBytes must be a positive safe integer', { code: ERROR_CODES.INVALID_ARGUMENT, file: filePath });
+  }
   const abs = resolve(filePath);
   const info = statSync(abs);
   if (!info.isFile()) {
