@@ -6,7 +6,7 @@ import { CORPUS_EXTENSION, DEFAULT_LIMITS } from '../config/constants.js';
 import { assertNonEmptyString } from './assert.js';
 
 /**
- * Safe filesystem helpers with explicit error propagation.
+ * Safe filesystem helpers with explicit, coded error propagation.
  */
 
 export function readTextFile(filePath, { maxBytes } = {}) {
