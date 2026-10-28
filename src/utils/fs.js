@@ -53,7 +53,12 @@ export function readTextFile(filePath, { maxBytes = DEFAULT_LIMITS.maxDocumentBy
 export function listFiles(dirPath, { extension = CORPUS_EXTENSION, recursive = false } = {}) {
   assertNonEmptyString(dirPath, 'dirPath');
   const abs = resolve(dirPath);
-  const info = statSync(abs);
+  let info;
+  try {
+    info = statSync(abs);
+  } catch (cause) {
+    throw wrapFsError(cause, abs, ERROR_CODES.DIR_NOT_FOUND);
+  }
   if (!info.isDirectory()) {
     throw new Error(`Not a directory: ${abs}`);
   }
