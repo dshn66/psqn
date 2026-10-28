@@ -60,7 +60,7 @@ export function listFiles(dirPath, { extension = CORPUS_EXTENSION, recursive = f
     throw wrapFsError(cause, abs, ERROR_CODES.DIR_NOT_FOUND);
   }
   if (!info.isDirectory()) {
-    throw new Error(`Not a directory: ${abs}`);
+    throw new FileSystemError(`Not a directory: ${abs}`, { code: ERROR_CODES.DIR_NOT_ACCESSIBLE, file: abs });
   }
   const result = [];
   const visit = (current) => {
