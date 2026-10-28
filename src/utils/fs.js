@@ -86,7 +86,7 @@ export function listFiles(dirPath, { extension = CORPUS_EXTENSION, recursive = f
 export function writeTextFile(filePath, content) {
   assertNonEmptyString(filePath, 'filePath');
   if (typeof content !== 'string') {
-    throw new TypeError('content must be a string');
+    throw new FileSystemError('content must be a string', { code: ERROR_CODES.INVALID_ARGUMENT, file: filePath });
   }
   const abs = resolve(filePath);
   mkdirSync(dirname(abs), { recursive: true });
