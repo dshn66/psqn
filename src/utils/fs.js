@@ -89,7 +89,11 @@ export function writeTextFile(filePath, content) {
     throw new FileSystemError('content must be a string', { code: ERROR_CODES.INVALID_ARGUMENT, file: filePath });
   }
   const abs = resolve(filePath);
-  mkdirSync(dirname(abs), { recursive: true });
-  writeFileSync(abs, content, 'utf8');
+  try {
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, content, 'utf8');
+  } catch (cause) {
+    throw wrapFsError(cause, abs);
+  }
   return abs;
 }
