@@ -64,7 +64,13 @@ export function listFiles(dirPath, { extension = CORPUS_EXTENSION, recursive = f
   }
   const result = [];
   const visit = (current) => {
-    for (const entry of readdirSync(current, { withFileTypes: true })) {
+    let entries;
+    try {
+      entries = readdirSync(current, { withFileTypes: true });
+    } catch (cause) {
+      throw wrapFsError(cause, current, ERROR_CODES.DIR_NOT_ACCESSIBLE);
+    }
+    for (const entry of entries) {
       const full = join(current, entry.name);
       if (entry.isDirectory() && recursive) {
         visit(full);
