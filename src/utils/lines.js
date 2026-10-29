@@ -14,11 +14,16 @@ export function splitLines(normalizedText) {
 }
 
 export function findLineWithPrefix(lines, prefix, start = 0) {
-  if (!Array.isArray(lines) || typeof prefix !== 'string' || prefix.length === 0) {
-    return -1;
-  }
-  for (let i = Math.max(0, start); i < lines.length; i += 1) {
-    if (typeof lines[i] === 'string' && lines[i].trim().startsWith(prefix)) return i;
+  assertArray(lines, 'lines');
+  assertNonEmptyString(prefix, 'prefix');
+  assertNonNegativeInteger(start, 'start');
+  for (let i = start; i < lines.length; i += 1) {
+    if (typeof lines[i] !== 'string') {
+      throw new ValidationError('lines entries must be strings', {
+        field: `lines[${i}]`,
+      }, ERROR_CODES.INVALID_ARGUMENT);
+    }
+    if (lines[i].trim().startsWith(prefix)) return i;
   }
   return -1;
 }
