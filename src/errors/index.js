@@ -27,3 +27,34 @@ export class ValidationError extends PsqnError {
     super(message, { code, details });
   }
 }
+
+export class DocumentParseError extends PsqnError {
+  constructor(message, file = undefined, details = undefined, code = ERROR_CODES.DOCUMENT_PARSE_ERROR) {
+    super(message, { code, details });
+    this.file = file;
+  }
+}
+
+export class CorpusError extends PsqnError {
+  constructor(message, details = undefined, code = ERROR_CODES.UNKNOWN) {
+    super(message, { code, details });
+  }
+}
+
+export class FileSystemError extends PsqnError {
+  constructor(message, { code = ERROR_CODES.FILE_IO_ERROR, file = undefined, details = undefined, cause = undefined } = {}) {
+    super(message, { code, details, cause });
+    this.file = file;
+  }
+}
+
+export function isPsqnError(error) {
+  return error instanceof PsqnError;
+}
+
+export function getErrorCode(error) {
+  if (error instanceof PsqnError) return error.code;
+  if (error instanceof RangeError) return ERROR_CODES.INVALID_ARGUMENT;
+  if (error instanceof TypeError) return ERROR_CODES.INVALID_ARGUMENT;
+  return ERROR_CODES.UNKNOWN;
+}
