@@ -30,6 +30,11 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxSearchResults: 50,
   maxSearchLimit: 1000,
   maxSearchOffset: 100000,
+  maxExcerptLength: 120,
+  maxTitleLength: 200,
+  maxColumnLength: 300,
+  maxHeadlineLength: 500,
+  maxUrlLength: 2048,
 });
 
 export const DEFAULT_SEARCH = Object.freeze({
