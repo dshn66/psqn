@@ -4,6 +4,8 @@ import { assertNonEmptyString, assertArray, assertNonNegativeInteger } from './a
 
 /**
  * Line-oriented parsing helpers shared by the document parser and validators.
+ * Invalid input fails fast with a coded ValidationError instead of returning
+ * sentinel values that hide malformed documents.
  */
 
 export function splitLines(normalizedText) {
