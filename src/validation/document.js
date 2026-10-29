@@ -69,3 +69,31 @@ export function validateDocument(doc, { requireSources = true } = {}) {
   throwIfErrors(collector, 'Document validation failed', ERROR_CODES.VALIDATION_FAILED);
   return doc;
 }
+
+export function validateSearchOptions(options = {}, config = undefined) {
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new ValidationError('Search options must be a plain object', { issues: [{ field: 'options', message: 'must be a plain object', code: ERROR_CODES.INVALID_SEARCH_OPTIONS, severity: 'error' }] }, ERROR_CODES.INVALID_SEARCH_OPTIONS);
+  }
+  const collector = new IssueCollector(ERROR_CODES.INVALID_SEARCH_OPTIONS);
+  if (options.query !== undefined && typeof options.query !== 'string') {
+    collector.error('query', 'must be a string');
+  }
+  if (options.limit !== undefined && (!Number.isSafeInteger(options.limit) || options.limit < 1)) {
+    collector.error('limit', 'must be a positive integer');
+  }
+  if (options.offset !== undefined && (!Number.isSafeInteger(options.offset) || options.offset < 0)) {
+    collector.error('offset', 'must be a non-negative integer');
+  }
+  if (options.field !== undefined && !SEARCH_FIELDS.includes(options.field)) {
+    collector.error('field', `unsupported search field; expected one of ${SEARCH_FIELDS.join(', ')}`);
+  }
+  if (options.excerptLength !== undefined && (!Number.isSafeInteger(options.excerptLength) || options.excerptLength < 1)) {
+    collector.error('excerptLength', 'must be a positive integer');
+  }
+  const maxLimit = config?.limits?.maxSearchResults ?? DEFAULT_LIMITS.maxSearchResults;
+  if (options.limit !== undefined && options.limit > maxLimit) {
+    collector.warning('limit', `exceeds configured maxSearchResults (${maxLimit}); will be clamped`);
+  }
+  throwIfErrors(collector, 'Invalid search options', ERROR_CODES.INVALID_SEARCH_OPTIONS);
+  return options;
+}
