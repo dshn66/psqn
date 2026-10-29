@@ -58,3 +58,30 @@ export function getErrorCode(error) {
   if (error instanceof TypeError) return ERROR_CODES.INVALID_ARGUMENT;
   return ERROR_CODES.UNKNOWN;
 }
+
+export function formatError(error) {
+  if (error instanceof PsqnError) {
+    const context = error.file ? ` (${error.file})` : '';
+    const detail = error.details ? `: ${JSON.stringify(error.details)}` : '';
+    return `${error.name} [${error.code}]${context}: ${error.message}${detail}`;
+  }
+  return error instanceof Error ? `${error.name} [${getErrorCode(error)}]: ${error.message}` : String(error);
+}
+
+export function toErrorRecord(error, file = undefined) {
+  if (error instanceof PsqnError) {
+    return {
+      code: error.code,
+      name: error.name,
+      message: error.message,
+      ...(error.file || file ? { file: error.file ?? file } : {}),
+      ...(error.details !== undefined ? { details: error.details } : {}),
+    };
+  }
+  return {
+    code: getErrorCode(error),
+    name: error instanceof Error ? error.name : 'Error',
+    message: error instanceof Error ? error.message : String(error),
+    ...(file ? { file } : {}),
+  };
+}
