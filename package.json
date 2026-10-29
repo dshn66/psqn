@@ -17,7 +17,9 @@
     "./core/*": "./src/core/*.js",
     "./src/core/*": "./src/core/*.js",
     "./config/*": "./src/config/*.js",
-    "./utils/*": "./src/utils/*.js"
+    "./utils/*": "./src/utils/*.js",
+    "./errors/*": "./src/errors/*.js",
+    "./validation/*": "./src/validation/*.js"
   },
   "scripts": {
     "start": "node cli.js",
