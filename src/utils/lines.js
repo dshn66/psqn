@@ -1,4 +1,6 @@
-import { assertNonEmptyString } from './assert.js';
+import { ValidationError } from '../errors/index.js';
+import { ERROR_CODES } from '../errors/codes.js';
+import { assertNonEmptyString, assertArray, assertNonNegativeInteger } from './assert.js';
 
 /**
  * Line-oriented parsing helpers shared by the document parser and validators.
