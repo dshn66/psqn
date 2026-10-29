@@ -29,8 +29,23 @@ export function findLineWithPrefix(lines, prefix, start = 0) {
 }
 
 export function collectParagraphs(lines, start, end) {
-  if (!Array.isArray(lines) || start < 0 || end > lines.length || end < start) {
-    return '';
+  assertArray(lines, 'lines');
+  assertNonNegativeInteger(start, 'start');
+  assertNonNegativeInteger(end, 'end');
+  if (end < start || end > lines.length) {
+    throw new ValidationError('collectParagraphs range is outside lines', {
+      field: 'range',
+      start,
+      end,
+      length: lines.length,
+    }, ERROR_CODES.INVALID_ARGUMENT);
+  }
+  for (let i = start; i < end; i += 1) {
+    if (typeof lines[i] !== 'string') {
+      throw new ValidationError('lines entries must be strings', {
+        field: `lines[${i}]`,
+      }, ERROR_CODES.INVALID_ARGUMENT);
+    }
   }
   return lines.slice(start, end).map((line) => line.trim()).filter(Boolean).join('\n');
 }
