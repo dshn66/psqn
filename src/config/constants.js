@@ -28,7 +28,6 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxDocumentBytes: 5 * 1024 * 1024,
   maxCorpusDocuments: 2000,
   maxSearchResults: 50,
-  maxExcerptLength: 120,
   maxSearchLimit: 1000,
   maxSearchOffset: 100000,
 });
