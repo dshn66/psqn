@@ -14,7 +14,12 @@ export {
   normalizeText, collapseWhitespace, countCharacters, tokenize, truncateText,
 } from '../utils/text.js';
 export { parseDocument, parseMany } from './parser.js';
-export { isValidHttpUrl, validateDocument, validateSearchOptions, validateCorpusOptions } from './validator.js';
+export {
+  isValidHttpUrl, validateDocument, validateSearchOptions, validateCorpusOptions,
+} from '../validation/document.js';
+export {
+  IssueCollector, SEVERITY, formatIssues,
+} from '../validation/issues.js';
 export { createDocument, documentStats, corpusStats } from './model.js';
 export { loadCorpus, loadCorpusFromMemory } from './corpus.js';
 export { buildIndex, searchIndex, findDuplicates } from './index.js';
