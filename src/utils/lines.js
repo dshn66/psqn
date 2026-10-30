@@ -51,7 +51,16 @@ export function collectParagraphs(lines, start, end) {
 }
 
 export function stripPrefix(line, prefix) {
-  return line.trim().slice(prefix.length).trim();
+  assertNonEmptyString(line, 'line');
+  assertNonEmptyString(prefix, 'prefix');
+  const trimmed = line.trim();
+  if (!trimmed.startsWith(prefix)) {
+    throw new ValidationError('line does not start with the expected prefix', {
+      field: 'line',
+      prefix,
+    }, ERROR_CODES.INVALID_ARGUMENT);
+  }
+  return trimmed.slice(prefix.length).trim();
 }
 
 export function lineNumberAt(lines, index) {
