@@ -1,5 +1,8 @@
 /**
- * Typed errors for the psqn toolkit.
+ * Backward-compatible error facade over src/errors/index.js.
+ * Legacy callers import PsqnError / ValidationError / DocumentParseError /
+ * CorpusError / formatError from src/core/errors.js; the canonical definitions
+ * now live in src/errors/ with stable machine-readable codes.
  */
 
 export class PsqnError extends Error {
