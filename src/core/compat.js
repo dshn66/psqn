@@ -1,7 +1,8 @@
 /**
  * Backward-compatible flat exports.
  * Early callers imported helpers directly from the repository root; these
- * re-exports keep that surface intact while implementation lives in src/core/.
+ * re-exports keep that surface intact while implementation lives in the
+ * canonical core, validation, errors, config and utils modules.
  */
 
 export { PsqnError, ValidationError, DocumentParseError, CorpusError, formatError } from './errors.js';
