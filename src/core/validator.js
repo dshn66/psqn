@@ -1,5 +1,7 @@
 /**
- * Validation of parsed documents and CLI options.
+ * Backward-compatible validator facade over src/validation/document.js.
+ * Canonical validators collect all issues and throw coded ValidationError
+ * values; this module keeps the original core import path working.
  */
 
 const HTTP_URL = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
