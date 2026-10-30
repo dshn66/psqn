@@ -64,5 +64,14 @@ export function stripPrefix(line, prefix) {
 }
 
 export function lineNumberAt(lines, index) {
+  assertArray(lines, 'lines');
+  assertNonNegativeInteger(index, 'index');
+  if (index >= lines.length) {
+    throw new ValidationError('line index is outside lines', {
+      field: 'index',
+      index,
+      length: lines.length,
+    }, ERROR_CODES.INVALID_ARGUMENT);
+  }
   return index + 1;
 }
