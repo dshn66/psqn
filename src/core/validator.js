@@ -1,6 +1,3 @@
-import { ValidationError } from './errors.js';
-import { assertArray, assertPlainObject } from '../utils/assert.js';
-
 /**
  * Validation of parsed documents and CLI options.
  */
