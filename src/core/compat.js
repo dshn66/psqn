@@ -5,8 +5,14 @@
  * canonical core, validation, errors, config and utils modules.
  */
 
-export { PsqnError, ValidationError, DocumentParseError, CorpusError, formatError } from './errors.js';
-export { normalizeText, collapseWhitespace, countCharacters, tokenize, truncateText } from './text.js';
+export {
+  PsqnError, ConfigError, ValidationError, DocumentParseError, CorpusError,
+  FileSystemError, ERROR_CODES, EXIT_CODES, isErrorCode, isPsqnError,
+  getErrorCode, formatError, toErrorRecord,
+} from '../errors/index.js';
+export {
+  normalizeText, collapseWhitespace, countCharacters, tokenize, truncateText,
+} from '../utils/text.js';
 export { parseDocument, parseMany } from './parser.js';
 export { isValidHttpUrl, validateDocument, validateSearchOptions, validateCorpusOptions } from './validator.js';
 export { createDocument, documentStats, corpusStats } from './model.js';
