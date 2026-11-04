@@ -59,3 +59,33 @@ function validateCategories(categories) {
   }
 }
 
+function validateSearch(search) {
+  assertPlainObject(search, 'config.search');
+  if (!Number.isSafeInteger(search.limit) || search.limit < 1) {
+    throw new ConfigError('config.search.limit must be a positive safe integer', { field: 'search.limit' });
+  }
+  if (!Number.isSafeInteger(search.offset) || search.offset < 0) {
+    throw new ConfigError('config.search.offset must be a non-negative safe integer', { field: 'search.offset' });
+  }
+  if (!Number.isSafeInteger(search.excerptLength) || search.excerptLength < 1) {
+    throw new ConfigError('config.search.excerptLength must be a positive safe integer', { field: 'search.excerptLength' });
+  }
+}
+
+export function createConfig(overrides = {}) {
+  assertPlainObject(overrides, 'config overrides');
+  const config = {
+    ...DEFAULT_CONFIG,
+    ...overrides,
+    markers: { ...SECTION_MARKERS, ...(overrides.markers ?? {}) },
+    limits: { ...DEFAULT_LIMITS, ...(overrides.limits ?? {}) },
+    categories: overrides.categories ? [...overrides.categories] : [...DEFAULT_CATEGORIES],
+    search: { ...DEFAULT_SEARCH, ...(overrides.search ?? {}) },
+  };
+  validateExtension(config.extension);
+  validateMarkers(config.markers);
+  validateLimits(config.limits);
+  validateCategories(config.categories);
+  validateSearch(config.search);
+  return config;
+}
