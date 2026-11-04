@@ -43,3 +43,19 @@ function validateMarkers(markers) {
     }
   }
 }
+
+function validateLimits(limits) {
+  assertPlainObject(limits, 'config.limits');
+  for (const [key, value] of Object.entries(limits)) {
+    if (!Number.isSafeInteger(value) || value < 1) {
+      throw new ConfigError('config.limits entries must be positive safe integers', { field: `limits.${key}` });
+    }
+  }
+}
+
+function validateCategories(categories) {
+  if (!Array.isArray(categories) || categories.some((c) => typeof c !== 'string' || !c.trim())) {
+    throw new ConfigError('config.categories must be an array of non-empty strings', { field: 'categories' });
+  }
+}
+
