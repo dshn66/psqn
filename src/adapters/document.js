@@ -18,3 +18,45 @@ function throwIfErrors(collector, message, code) {
   }
 }
 
+export function validateDocument(doc, { requireSources = true } = {}) {
+  if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) {
+    throw new ValidationError('Document must be a plain object', { issues: [{ field: 'doc', message: 'must be a plain object', code: ERROR_CODES.VALIDATION_FAILED, severity: 'error' }] });
+  }
+  const collector = new IssueCollector();
+  const requiredStrings = ['title', 'updatedAt', 'column', 'summary', 'body', 'category'];
+  for (const key of requiredStrings) {
+    if (typeof doc[key] !== 'string' || !doc[key].trim()) {
+      collector.error(key, 'must be a non-empty string');
+    }
+  }
+  if (!Array.isArray(doc.entries)) {
+    collector.error('entries', 'must be an array');
+  } else {
+    if (requireSources && doc.entries.length === 0) {
+      collector.error('entries', 'must contain at least one entry');
+    }
+    const seenUrls = new Map();
+    doc.entries.forEach((entry, index) => {
+      const prefix = `entries[${index}]`;
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+        collector.error(prefix, 'must be an object');
+        return;
+      }
+      if (typeof entry.headline !== 'string' || !entry.headline.trim()) {
+        collector.error(`${prefix}.headline`, 'must be a non-empty string');
+      }
+      if (!isValidHttpUrl(entry.url)) {
+        collector.error(`${prefix}.url`, 'must be a valid http(s) URL');
+      } else if (seenUrls.has(entry.url)) {
+        collector.warning(`${prefix}.url`, `duplicate of entries[${seenUrls.get(entry.url)}].url`);
+      } else {
+        seenUrls.set(entry.url, index);
+      }
+      if (entry.line !== undefined && (!Number.isSafeInteger(entry.line) || entry.line < 1)) {
+        collector.error(`${prefix}.line`, 'must be a positive integer');
+      }
+    });
+  }
+  throwIfErrors(collector, 'Document validation failed', ERROR_CODES.VALIDATION_FAILED);
+  return doc;
+}
