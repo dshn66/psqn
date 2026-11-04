@@ -89,3 +89,24 @@ export function createConfig(overrides = {}) {
   validateSearch(config.search);
   return config;
 }
+
+/**
+ * Load configuration from an explicit options.config object or a JSON file
+ * path, merging over defaults. Used by the CLI and programmatic callers.
+ */
+export function loadConfig(options = {}) {
+  assertPlainObject(options, 'options');
+  const { configPath, env = process.env } = options;
+  const path = configPath ?? env?.PSQN_CONFIG;
+  let fileOverrides = {};
+  if (path) {
+    const raw = readTextFile(path, { maxBytes: DEFAULT_LIMITS.maxDocumentBytes });
+    try {
+      fileOverrides = JSON.parse(raw);
+    } catch (cause) {
+      throw new ConfigError(`Invalid JSON in config file ${path}`, { field: 'configPath', path, cause: String(cause) });
+    }
+    assertPlainObject(fileOverrides, 'config file');
+  }
+  return createConfig({ ...fileOverrides, ...(options.config ?? {}) });
+}
