@@ -88,3 +88,35 @@ export function validateSearchOptions(options = {}, config = undefined) {
   throwIfErrors(collector, 'Invalid search options', ERROR_CODES.INVALID_SEARCH_OPTIONS);
   return options;
 }
+
+export function validateCorpusOptions(options = {}) {
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new ValidationError('Corpus options must be a plain object', { issues: [{ field: 'options', message: 'must be a plain object', code: ERROR_CODES.INVALID_CORPUS_OPTIONS, severity: 'error' }] }, ERROR_CODES.INVALID_CORPUS_OPTIONS);
+  }
+  const collector = new IssueCollector(ERROR_CODES.INVALID_CORPUS_OPTIONS);
+  if (options.files !== undefined) {
+    if (!Array.isArray(options.files)) {
+      collector.error('files', 'must be an array');
+    } else {
+      options.files.forEach((file, index) => {
+        if (typeof file !== 'string' || !file.trim()) {
+          collector.error(`files[${index}]`, 'must be a non-empty string');
+        }
+      });
+    }
+  }
+  if (options.maxDocuments !== undefined && (!Number.isSafeInteger(options.maxDocuments) || options.maxDocuments < 1)) {
+    collector.error('maxDocuments', 'must be a positive integer');
+  }
+  if (options.maxBytes !== undefined && (!Number.isSafeInteger(options.maxBytes) || options.maxBytes < 1)) {
+    collector.error('maxBytes', 'must be a positive integer');
+  }
+  if (options.strict !== undefined && typeof options.strict !== 'boolean') {
+    collector.error('strict', 'must be a boolean');
+  }
+  if (options.recursive !== undefined && typeof options.recursive !== 'boolean') {
+    collector.error('recursive', 'must be a boolean');
+  }
+  throwIfErrors(collector, 'Invalid corpus options', ERROR_CODES.INVALID_CORPUS_OPTIONS);
+  return options;
+}
