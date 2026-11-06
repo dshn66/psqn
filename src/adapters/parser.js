@@ -59,3 +59,80 @@ function readPairs(lines, sourcePrefix, file) {
   }
   return entries;
 }
+
+export function parseDocument(raw, { file = UNKNOWN_FILE, config = createConfig() } = {}) {
+  assertNonEmptyString(raw, 'raw');
+  const { markers } = config;
+  let text;
+  try {
+    text = normalizeText(raw);
+  } catch (cause) {
+    throw new DocumentParseError('Unable to normalize document text', file, { cause: String(cause) });
+  }
+  const lines = splitLines(text);
+  if (lines.length < 2) {
+    throw new DocumentParseError('Document is too short', file);
+  }
+
+  const title = lines[0].trim();
+  if (!title) {
+    throw new DocumentParseError('Missing document title', file, { line: 1 });
+  }
+
+  const updatedAtLine = findLineWithPrefix(lines, markers.updatedAt);
+  const columnLine = findLineWithPrefix(lines, markers.column);
+  const summaryLine = findLineWithPrefix(lines, markers.summary);
+  const bodyLine = findLineWithPrefix(lines, markers.body);
+  const digestLine = findLineWithPrefix(lines, markers.digest);
+
+  if (updatedAtLine < 0 || columnLine < 0 || summaryLine < 0 || bodyLine < 0 || digestLine < 0) {
+    throw new DocumentParseError('Missing required document section', file, {
+      updatedAt: updatedAtLine >= 0,
+      column: columnLine >= 0,
+      summary: summaryLine >= 0,
+      body: bodyLine >= 0,
+      digest: digestLine >= 0,
+    });
+  }
+
+  const sectionOrder = [updatedAtLine, columnLine, summaryLine, bodyLine, digestLine];
+  for (let i = 1; i < sectionOrder.length; i += 1) {
+    if (sectionOrder[i] <= sectionOrder[i - 1]) {
+      throw new DocumentParseError('Document sections are out of order', file, { sectionOrder });
+    }
+  }
+
+  const updatedAt = stripPrefix(lines[updatedAtLine], markers.updatedAt);
+  const column = stripPrefix(lines[columnLine], markers.column);
+  const themeIndex = column.indexOf(THEME_PREFIX);
+  const columnName = themeIndex >= 0 ? column.slice(0, themeIndex).trim() : column;
+  const theme = themeIndex >= 0 ? column.slice(themeIndex + THEME_PREFIX.length).trim() : '';
+
+  const summary = collectParagraphs(lines, summaryLine + 1, bodyLine);
+  const body = collectParagraphs(lines, bodyLine + 1, digestLine);
+  if (!summary || !body) {
+    throw new DocumentParseError('Summary or body section is empty', file);
+  }
+
+  const digestLines = lines.slice(digestLine + 1);
+  let category = DEFAULT_CATEGORY;
+  const firstCategory = digestLines.find((line) => CATEGORY_HEADING_PATTERN.test(line.trim()));
+  if (firstCategory) category = firstCategory.trim();
+
+  const entries = readPairs(digestLines, markers.sourcePrefix, file);
+  if (entries.length === 0) {
+    throw new DocumentParseError('Digest contains no source entries', file);
+  }
+
+  return {
+    file,
+    title,
+    updatedAt,
+    column: columnName,
+    theme,
+    summary,
+    body,
+    category,
+    entries,
+  };
+}
