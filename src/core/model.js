@@ -1,7 +1,3 @@
-import { validateDocument } from './validator.js';
-import { countCharacters } from './text.js';
-import { assertArray } from '../utils/assert.js';
-
 /**
  * Document model helpers and summary statistics.
  */
