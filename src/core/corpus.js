@@ -1,5 +1,5 @@
 /**
- * Load and parse a corpus of markdown documents from disk or memory.
+ * Backward-compatible corpus facade over src/services/corpus.js.
  */
 
 export function loadCorpus(source, options = {}) {
