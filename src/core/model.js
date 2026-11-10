@@ -1,5 +1,5 @@
 /**
- * Document model helpers and summary statistics.
+ * Backward-compatible document model facade over src/services/model.js.
  */
 
 export function createDocument(fields) {
