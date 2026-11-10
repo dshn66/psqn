@@ -136,3 +136,15 @@ export function parseDocument(raw, { file = UNKNOWN_FILE, config = createConfig(
     entries,
   };
 }
+
+export function parseMany(documents, options = {}) {
+  if (!Array.isArray(documents)) {
+    throw new TypeError('documents must be an array of { file, raw } objects');
+  }
+  return documents.map((item) => {
+    if (!item || typeof item !== 'object' || typeof item.raw !== 'string') {
+      throw new DocumentParseError('Invalid document input', String(item?.file ?? UNKNOWN_FILE));
+    }
+    return parseDocument(item.raw, { ...options, file: item.file ?? UNKNOWN_FILE });
+  });
+}
