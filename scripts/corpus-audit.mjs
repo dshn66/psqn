@@ -140,3 +140,83 @@ export function extractSections(text) {
 /**
  * Audit a single document in memory. Pure, deterministic and idempotent.
  */
+export function auditDocument(text, filename = '<memory>') {
+  const diagnostics = [];
+  if (typeof text !== 'string') {
+    diagnostics.push({
+      code: AUDIT_CODES.INVALID_ENCODING,
+      file: filename,
+      line: 0,
+      message: 'Document content must be a string',
+    });
+    return { file: filename, sources: [], sections: [], diagnostics, ok: false };
+  }
+  if (text.includes('\uFFFD')) {
+    diagnostics.push({
+      code: AUDIT_CODES.INVALID_ENCODING,
+      file: filename,
+      line: 0,
+      message: 'Document contains Unicode replacement character (invalid UTF-8 decode)',
+    });
+  }
+
+  const sources = extractSources(text);
+  const sections = extractSections(text);
+  const seenUrls = new Map();
+  const seenSections = new Map();
+
+  for (const source of sources) {
+    if (!source.ok) {
+      diagnostics.push({
+        code: source.code,
+        file: filename,
+        line: source.line,
+        message: source.detail ?? 'Malformed source line',
+        detail: source.url,
+      });
+      continue;
+    }
+    const key = source.decoded;
+    if (seenUrls.has(key)) {
+      diagnostics.push({
+        code: AUDIT_CODES.DUPLICATE_ENTRY,
+        file: filename,
+        line: source.line,
+        message: `Duplicate source URL (first seen on line ${seenUrls.get(key)})`,
+        detail: source.url,
+      });
+    } else {
+      seenUrls.set(key, source.line);
+    }
+  }
+
+  for (const section of sections) {
+    if (seenSections.has(section.title)) {
+      diagnostics.push({
+        code: AUDIT_CODES.DUPLICATE_SECTION,
+        file: filename,
+        line: section.line,
+        message: `Duplicate section heading (first seen on line ${seenSections.get(section.title)})`,
+        detail: section.title,
+      });
+    } else {
+      seenSections.set(section.title, section.line);
+    }
+  }
+
+  return {
+    file: filename,
+    sources,
+    sections,
+    diagnostics,
+    ok: diagnostics.length === 0,
+  };
+}
+
+function assertBudget(startedAt, options) {
+  if (Date.now() - startedAt > options.timeoutMs) {
+    throw new AuditError(AUDIT_CODES.TIMEOUT, `Audit exceeded ${options.timeoutMs}ms budget`, {
+      timeoutMs: options.timeoutMs,
+    });
+  }
+}
