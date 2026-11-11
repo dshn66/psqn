@@ -1,5 +1,5 @@
 /**
- * Human-readable report generation.
+ * Backward-compatible report facade over src/services/report.js.
  */
 
 export function buildReport(documents, { loadErrors = [], index = null, title = 'PSQN 语料库基线报告' } = {}) {
