@@ -1,7 +1,3 @@
-import { tokenize, truncateText } from './text.js';
-import { validateSearchOptions } from './validator.js';
-import { assertArray, clampInteger } from '../utils/assert.js';
-
 /**
  * In-memory search index over digest entries.
  *
