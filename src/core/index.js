@@ -1,9 +1,6 @@
 /**
- * In-memory search index over digest entries.
- *
- * Postings are stored per entry rather than per document paragraph: the
- * headline and URL are the searchable fields for each of the 400 digest
- * items, which keeps the index compact and queries fast on large corpora.
+ * Backward-compatible search index facade over src/services/index.js and
+ * src/services/search.js.
  */
 
 const FIELD_WEIGHTS = Object.freeze({ title: 4, headline: 3, summary: 2, body: 1, url: 1 });
