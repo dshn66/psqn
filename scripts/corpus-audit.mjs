@@ -62,3 +62,81 @@ export class AuditError extends Error {
  * Returns { ok: true, value } or { ok: false, error } instead of throwing,
  * so callers can collect diagnostics without losing partial results.
  */
+export function decodePercentEncoding(value) {
+  if (typeof value !== 'string') {
+    return {
+      ok: false,
+      error: new AuditError(AUDIT_CODES.INVALID_ENCODING, 'Expected a string to decode', {
+        receivedType: typeof value,
+      }),
+    };
+  }
+  const bad = PERCENT_RE.exec(value);
+  if (bad) {
+    return {
+      ok: false,
+      error: new AuditError(
+        AUDIT_CODES.INVALID_PERCENT_ENCODING,
+        `Malformed percent escape at offset ${bad.index}`,
+        { offset: bad.index, fragment: value.slice(Math.max(0, bad.index - 8), bad.index + 8) },
+      ),
+    };
+  }
+  try {
+    return { ok: true, value: decodeURIComponent(value) };
+  } catch (cause) {
+    return {
+      ok: false,
+      error: new AuditError(AUDIT_CODES.INVALID_ENCODING, cause instanceof Error ? cause.message : String(cause), {
+        decodeMethod: 'decodeURIComponent',
+      }),
+    };
+  }
+}
+
+/**
+ * Extract source URL records from document lines with exact line numbers.
+ */
+export function extractSources(text) {
+  if (typeof text !== 'string' || text.length === 0) return [];
+  const sources = [];
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i].trim();
+    if (!line.startsWith('｜来源：')) continue;
+    const url = line.slice('｜来源：'.length).trim();
+    const lineNo = i + 1;
+    if (url.length === 0) {
+      sources.push({
+        line: lineNo,
+        url: '',
+        ok: false,
+        code: AUDIT_CODES.MALFORMED_SOURCE,
+      });
+      continue;
+    }
+    const decoded = decodePercentEncoding(url);
+    sources.push(decoded.ok
+      ? { line: lineNo, url, decoded: decoded.value, ok: true }
+      : { line: lineNo, url, ok: false, code: decoded.error.code, detail: decoded.error.message });
+  }
+  return sources;
+}
+
+/**
+ * Extract numbered section headings (一、二、...) with line numbers.
+ */
+export function extractSections(text) {
+  if (typeof text !== 'string' || text.length === 0) return [];
+  const sections = [];
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const match = HEADING_RE.exec(lines[i].trim());
+    if (match) sections.push({ line: i + 1, title: match[1] });
+  }
+  return sections;
+}
+
+/**
+ * Audit a single document in memory. Pure, deterministic and idempotent.
+ */
