@@ -312,3 +312,58 @@ export async function auditFiles(paths, options = {}) {
   const ok = errors.length === 0 && documents.every((doc) => doc.ok);
   return { documents, errors, ok, totalFiles: normalized.length };
 }
+
+/**
+ * Discover markdown files in a directory, sorted for deterministic output.
+ */
+export async function discoverMarkdownFiles(dir, options = {}) {
+  const root = resolve(dir);
+  const maxDepth = options.maxDepth ?? 2;
+  const folders = [{ path: root, depth: 0 }];
+  const found = [];
+  const failures = [];
+
+  while (folders.length > 0) {
+    const current = folders.shift();
+    let entries;
+    try {
+      entries = await readdir(current.path, { withFileTypes: true });
+    } catch (cause) {
+      failures.push({
+        code: AUDIT_CODES.UNREADABLE_FILE,
+        file: relative(root, current.path) || '.',
+        line: 0,
+        message: cause instanceof Error ? cause.message : String(cause),
+      });
+      continue;
+    }
+    for (const entry of entries) {
+      const abs = join(current.path, entry.name);
+      if (entry.isDirectory() && current.depth < maxDepth) {
+        folders.push({ path: abs, depth: current.depth + 1 });
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+        found.push(abs);
+      }
+    }
+  }
+  return { files: found.sort(), failures };
+}
+
+async function main() {
+  const target = process.argv[2] ?? process.cwd();
+  const root = resolve(target);
+  const { files, failures } = await discoverMarkdownFiles(root);
+  const report = await auditFiles(files, { root });
+  report.errors = [...failures, ...report.errors];
+  report.ok = report.ok && failures.length === 0;
+  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  if (!report.ok) process.exitCode = 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((cause) => {
+    const err = cause instanceof AuditError ? cause.toJSON() : { code: 'UNEXPECTED', message: String(cause) };
+    process.stderr.write(`${JSON.stringify(err, null, 2)}\n`);
+    process.exitCode = 1;
+  });
+}
