@@ -220,3 +220,95 @@ function assertBudget(startedAt, options) {
     });
   }
 }
+
+async function readDocument(filePath, options) {
+  const info = await stat(filePath);
+  if (!info.isFile()) {
+    throw new AuditError(AUDIT_CODES.INVALID_PATH, 'Not a regular file', { path: filePath });
+  }
+  if (info.size > options.maxBytes) {
+    throw new AuditError(AUDIT_CODES.FILE_TOO_LARGE, `File exceeds ${options.maxBytes} bytes`, {
+      path: filePath,
+      size: info.size,
+      maxBytes: options.maxBytes,
+    });
+  }
+  return readFile(filePath, 'utf8');
+}
+
+/**
+ * Audit a list of files. Duplicate paths are collapsed (idempotent re-entry),
+ * failures are isolated per file and reported in `errors`, never aborting siblings.
+ */
+export async function auditFiles(paths, options = {}) {
+  const opts = {
+    maxBytes: options.maxBytes ?? DEFAULT_MAX_BYTES,
+    timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    root: options.root ? resolve(options.root) : process.cwd(),
+    log: options.log ?? null,
+  };
+  const startedAt = Date.now();
+  const emit = (level, message, context) => {
+    if (typeof opts.log === 'function') opts.log({ level, message, ...context });
+  };
+
+  const normalized = [];
+  const seenPaths = new Set();
+  for (const candidate of Array.isArray(paths) ? paths : []) {
+    if (typeof candidate !== 'string' || candidate.trim() === '') {
+      emit('warn', 'Skipped invalid path entry', { code: AUDIT_CODES.INVALID_PATH, entry: candidate });
+      continue;
+    }
+    const abs = resolve(opts.root, candidate);
+    if (seenPaths.has(abs)) {
+      emit('info', 'Collapsed duplicate path entry', { code: AUDIT_CODES.DUPLICATE_ENTRY, path: abs });
+      continue;
+    }
+    seenPaths.add(abs);
+    normalized.push({ abs, label: relative(opts.root, abs) || basename(abs) });
+  }
+
+  const documents = [];
+  const errors = [];
+
+  if (normalized.length === 0) {
+    emit('warn', 'No files supplied for audit', { code: AUDIT_CODES.EMPTY_INPUT });
+    errors.push({ code: AUDIT_CODES.EMPTY_INPUT, file: null, line: 0, message: 'No files supplied for audit' });
+    return { documents, errors, ok: false, totalFiles: 0 };
+  }
+
+  // Process sequentially to keep deterministic ordering and bounded memory.
+  for (const entry of normalized) {
+    try {
+      assertBudget(startedAt, opts);
+      const text = await readDocument(entry.abs, opts);
+      assertBudget(startedAt, opts);
+      const result = auditDocument(text, entry.label);
+      documents.push(result);
+      if (!result.ok) {
+        emit('warn', 'Document audit reported diagnostics', {
+          file: entry.label,
+          count: result.diagnostics.length,
+        });
+      }
+      for (const diagnostic of result.diagnostics) {
+        emit('warn', diagnostic.message, { ...diagnostic });
+      }
+    } catch (cause) {
+      const code = cause instanceof AuditError ? cause.code : AUDIT_CODES.UNREADABLE_FILE;
+      const message = cause instanceof Error ? cause.message : String(cause);
+      const record = {
+        code,
+        file: entry.label,
+        line: 0,
+        message,
+        ...(cause instanceof AuditError ? cause.context : {}),
+      };
+      errors.push(record);
+      emit('error', message, record);
+    }
+  }
+
+  const ok = errors.length === 0 && documents.every((doc) => doc.ok);
+  return { documents, errors, ok, totalFiles: normalized.length };
+}
